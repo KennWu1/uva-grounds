@@ -16,20 +16,23 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
 button,select,input{font:inherit;color:inherit}
 .serif{font-family:"Libre Caslon Display","Libre Caslon Text",Georgia,serif;font-weight:400}
 .hidden{display:none!important}
-#intro{position:fixed;inset:0;display:grid;align-items:end;background:linear-gradient(180deg,rgba(8,9,10,.05) 30%,rgba(8,9,10,.78) 82%);transition:opacity .9s}
+#intro{position:fixed;inset:0;display:grid;align-items:end;background:linear-gradient(180deg,rgba(8,9,10,0) 40%,rgba(8,9,10,.82) 88%);transition:opacity .8s}
 #intro.fade{opacity:0;pointer-events:none}
-#intro .wrap{padding:0 max(5vw,18px) clamp(28px,7vh,72px);max-width:1240px;width:100%}
-#intro h1{font-size:clamp(40px,7vw,76px);line-height:1.02;margin:0 0 10px;letter-spacing:-.01em}
-#intro p.lead{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:clamp(17px,2vw,21px);color:var(--dim);max-width:34em;margin:0 0 26px}
-#go{background:var(--brick);border:0;border-radius:999px;padding:15px 30px;font-weight:600;font-size:17px;cursor:pointer;min-height:48px;box-shadow:0 8px 30px rgba(196,87,61,.35)}
-#go:hover{background:var(--brick2)}#go:disabled{background:#3a3633;color:#a8a29a;cursor:progress;box-shadow:none}
-#go:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#keys{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 0;color:var(--dim);font-size:14px}
-details summary{cursor:pointer;font-size:14px;color:var(--dim);min-height:32px}details #keys{margin-top:8px;gap:8px 16px}#keys b{display:inline-block;min-width:26px;padding:1px 7px;margin-right:6px;border:1px solid var(--line);border-radius:6px;text-align:center;color:var(--ink);font-weight:500}
-#bar{height:3px;background:rgba(255,255,255,.12);border-radius:3px;margin:18px 0 6px;max-width:420px;overflow:hidden}
+#intro .wrap{padding:0 max(5vw,20px) clamp(28px,7vh,64px);width:min(560px,100%)}
+#intro h1{font:600 clamp(34px,5vw,52px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+#intro p.lead{color:var(--dim);font-size:16px;margin:0 0 22px}
+.opts{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;margin:0 0 20px}.opts>span{font-size:13px;color:var(--dim);letter-spacing:.02em}
+#go{width:100%;background:var(--ink);color:#111;border:0;border-radius:8px;padding:13px 20px;font-weight:600;font-size:16px;cursor:pointer;min-height:46px}
+#go:hover{background:#fff}#go:disabled{background:rgba(255,255,255,.12);color:var(--dim);cursor:progress}
+#go:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 0;color:var(--dim);font-size:13px}
+details summary{cursor:pointer;font-size:13px;color:var(--dim);min-height:28px;list-style:none}details summary::-webkit-details-marker{display:none}details summary:after{content:" +"}details[open] summary:after{content:" \2212"}
+#keys b{justify-self:start;padding:0 6px;border:1px solid var(--line);border-radius:4px;color:var(--ink);font-weight:500;font-size:12px;line-height:20px}
+#bar{height:2px;background:rgba(255,255,255,.12);margin:12px 0 0;overflow:hidden;transition:opacity .4s}
 #bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
-#status{font-size:14px;color:var(--dim);min-height:21px}
-#credit{font-size:13px;color:#9c968c;margin-top:16px;max-width:52em}
+#status{font-size:12px;color:var(--dim);min-height:18px;margin-top:6px}
+#credit{font-size:12px;color:#8d887f;margin-top:14px}
+@media(max-height:520px){#intro .wrap{padding-bottom:14px}#intro h1{font-size:28px;margin:0 0 2px}#intro p.lead{font-size:13px;margin:0 0 10px}.opts{gap:6px 12px;margin:0 0 10px}.opts .seg button{min-height:28px}#go{min-height:38px;padding:8px 16px;font-size:15px}#bar{margin-top:8px}#status{display:none}#credit{margin-top:6px;font-size:11px}}
 #place,#clock,#compass{transition:opacity 1.2s}.quiet #place,.quiet #clock,.quiet #compass{opacity:0}.quiet #cross{opacity:0}#cross{transition:opacity .4s}#bag{opacity:.8}.quiet #bag{opacity:.35}#bag{transition:opacity .6s}
 body.nocursor,body.nocursor *{cursor:none!important}
 #bolt{position:fixed;inset:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(190,205,255,.75),rgba(150,165,220,.2));mix-blend-mode:screen}#bolt.on{animation:bolt .5s ease-out}@keyframes bolt{0%{opacity:.42}100%{opacity:0}}
@@ -51,28 +54,25 @@ body.nocursor,body.nocursor *{cursor:none!important}
 #toast{position:absolute;left:50%;bottom:16vh;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;max-width:min(560px,88vw);font-size:15px;text-align:center;transition:opacity .4s;opacity:0}
 #toast.on{opacity:1}
 #toast .h{font-family:"Libre Caslon Text",Georgia,serif;font-size:18px;margin-bottom:2px}
-#menu{position:fixed;inset:0;background:rgba(8,9,10,.55);display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0}
-#menu .side{background:var(--panel);border-right:1px solid var(--line);padding:26px 24px;overflow:auto;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#menu h2{font-size:34px;line-height:1.05;margin:0 0 4px}
-#menu .sub{color:var(--dim);font-size:14px;margin-bottom:18px}
-.btn{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-align:left;margin:0 0 8px}
-.btn:hover{background:rgba(255,255,255,.1)}
-.btn.primary{background:var(--brick);border-color:var(--brick);justify-content:center;font-weight:600}
-.btn.primary:hover{background:var(--brick2)}
-.row{margin:16px 0}
-.row label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:6px}
-.row label output{color:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--brick2);height:28px}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1 1 0;min-height:40px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;padding:6px 8px;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
-#places{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-#places button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;padding:8px 10px;font-size:14px;text-align:left}
-#places button:hover{background:rgba(255,255,255,.1)}
+#menu{position:fixed;inset:0;background:rgba(8,9,10,.5);display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+#menu .side{background:rgba(14,15,17,.92);border-right:1px solid var(--line);padding:22px 22px 18px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#menu h2{font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;font-weight:500}
+.btn:hover{background:rgba(255,255,255,.09)}
+.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600;margin-bottom:12px}.btn.primary:hover{background:#fff}
+.row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px;min-height:44px;border-top:1px solid rgba(255,255,255,.06)}
+.row>label{font-size:13px;color:var(--dim)}.row>label output{display:none}
+.rng{display:grid;grid-template-columns:1fr 66px;align-items:center;gap:8px}.rng output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#e9e4da;height:24px;margin:0}
+.seg{display:flex;padding:2px;border-radius:7px;background:rgba(255,255,255,.06)}
+.seg button{flex:1 1 0;min-height:32px;border-radius:5px;border:0;background:none;cursor:pointer;padding:4px 6px;font-size:13px;color:var(--dim)}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--ink);font-weight:500}
+#menu details{border-top:1px solid rgba(255,255,255,.06);padding:10px 0 0}
 #menu .mapwrap{position:relative;padding:18px;display:grid;place-items:center}
-#map{width:100%;height:100%;max-height:calc(100vh - 36px);border-radius:14px;border:1px solid var(--line);background:#1a1c1a;cursor:crosshair}
-.maphint{position:absolute;left:30px;bottom:28px;font-size:13px;color:var(--dim);background:var(--panel);padding:4px 10px;border-radius:8px}
-#menu .fine{font-size:13px;color:#9c968c;margin-top:18px}
+#map{width:100%;height:100%;max-height:calc(100vh - 36px);border-radius:10px;border:1px solid var(--line);background:#1a1c1a;cursor:crosshair}
+.maphint{position:absolute;left:30px;bottom:28px;font-size:12px;color:var(--dim);background:rgba(14,15,17,.85);padding:4px 10px;border-radius:6px}
+#menu .fine{font-size:11px;line-height:1.5;color:#7f7a72;margin-top:auto;padding-top:16px}
+#say{position:fixed;left:50%;bottom:max(7vh,44px);transform:translateX(-50%);max-width:min(640px,86vw);text-align:center;font-size:17px;line-height:1.4;color:#fff;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8);opacity:0;transition:opacity .35s;pointer-events:none}#say.on{opacity:1}
 #touch{position:fixed;inset:0;pointer-events:none;-webkit-touch-callout:none;--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
 #touch .ring{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);background:radial-gradient(circle,rgba(0,0,0,.05),rgba(0,0,0,.22));opacity:0;transition:opacity .18s,border-color .15s}#touch .ring.on{opacity:1}#touch .ring.run{border-color:rgba(255,255,255,.75)}
 #touch .ring i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.34)}
@@ -113,8 +113,7 @@ input[type=range]{width:100%;accent-color:var(--brick2);height:28px}
 <div id="glass"></div>
 <div id="hud" class="hidden">
   <div id="compass"><div class="t" id="compassT"></div></div>
-  <div id="cross"></div>
-  <div id="prompt" class="hidden"><b>F</b><span id="promptT"></span></div>
+    <div id="prompt" class="hidden"><b>F</b><span id="promptT"></span></div>
   <div id="toast"><div class="h" id="toastH"></div><div id="toastB"></div></div>
   <div id="place"><div class="n serif" id="placeN"></div><div class="s" id="placeS"></div></div>
   <div id="clock"></div>
@@ -128,38 +127,40 @@ input[type=range]{width:100%;accent-color:var(--brick2);height:28px}
 
 <div id="intro">
   <div class="wrap">
-    <h1 class="serif">The Lawn</h1>
-    <p class="lead">Walk Thomas Jefferson&rsquo;s Academical Village at the University of Virginia &mdash; the Rotunda, ten pavilions, the colonnades and gardens &mdash; rebuilt in real time from map and elevation data.</p>
+    <h1>UVA Grounds</h1>
+    <p class="lead">Walk Jefferson&rsquo;s Academical Village: the Rotunda, the Lawn and its pavilions.</p>
+    <div class="opts">
+      <span>Season</span><div class="seg" id="iSeason"><button data-v="summer">Summer</button><button data-v="autumn">Autumn</button><button data-v="winter">Winter</button></div>
+      <span>Graphics</span><div class="seg" id="iQuality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div>
+    </div>
     <button id="go" disabled>Loading&hellip;</button>
     <div id="bar"><i></i></div>
     <div id="status">Starting</div>
-    <div id="credit">An unofficial fan recreation, not affiliated with the University of Virginia. Map data &copy; OpenStreetMap contributors (ODbL); elevation and mountain skyline from USGS data via OpenTopoData and Mapzen terrain tiles. Surface scans: Poly Haven and ambientCG (CC0). People: Microsoft Rocketbox (MIT).</div>
+    <div id="credit">Unofficial fan recreation, not affiliated with UVA. Map data &copy; OpenStreetMap contributors.</div>
   </div>
 </div>
 
 <div id="menu" class="hidden">
   <div class="side">
-    <h2 class="serif">Paused</h2>
-    <div class="sub" id="menuWhere"></div>
-    <button class="btn primary" id="resume">Resume walking</button>
-    <div class="row"><label for="tod">Time of day <output id="todO"></output></label><input type="range" id="tod" min="5" max="21.5" step="0.05"></div>
+    <h2>Paused<span id="menuWhere" hidden></span></h2>
+    <button class="btn primary" id="resume">Resume</button>
+    <div class="row"><label for="tod">Time</label><div class="rng"><input type="range" id="tod" min="5" max="21.5" step="0.05"><output id="todO"></output></div></div>
     <div class="row"><label>Season</label><div class="seg" id="season"><button data-v="summer">Summer</button><button data-v="autumn">Autumn</button><button data-v="winter">Winter</button></div></div>
-    <div class="row"><label>Graphics</label><div class="seg" id="quality"><button data-v="low">Fast</button><button data-v="medium">Balanced</button><button data-v="high">Beautiful</button></div></div>
-    <div class="row"><label for="sens">Mouse sensitivity <output id="sensO"></output></label><input type="range" id="sens" min="0.3" max="2.5" step="0.05"></div>
-    <div class="row"><label for="fov">Field of view <output id="fovO"></output></label><input type="range" id="fov" min="55" max="95" step="1"></div>
-    <div class="row"><label>Camera</label><div class="seg" id="look"><button data-v="body">Body camera</button><button data-v="clean">Clean lens</button></div></div>
-    <div class="row"><label>Mountains</label><div class="seg" id="peakscale"><button data-v="tall">Always in view</button><button data-v="true">True to scale</button></div></div>
+    <div class="row"><label>Graphics</label><div class="seg" id="quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+    <div class="row"><label>Camera</label><div class="seg" id="look"><button data-v="clean">Clean</button><button data-v="body">Bodycam</button></div></div>
+    <div class="row"><label>Mountains</label><div class="seg" id="peakscale"><button data-v="true">True scale</button><button data-v="tall">Enlarged</button></div></div>
     <div class="row"><label>People</label><div class="seg" id="npcs"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
-    <div class="row"><label>Monster (graphic)</label><div class="seg" id="monster"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
-    <div class="row"><label>Crosshair</label><div class="seg" id="crosshair"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <div class="row"><label>Monster</label><div class="seg" id="monster"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
     <div class="row"><label>Sound</label><div class="seg" id="sound"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
-    <details class="row"><summary>Controls</summary><div id="keys"><div class="only-touch" style="flex-wrap:wrap;gap:8px 16px"><span><b>Left thumb</b>walk; push right up to run</span><span><b>Right thumb</b>look; tap to open or use</span><span>Buttons appear when they would do something. The backpack is top left.</span></div><div class="only-keys" style="display:contents"><span><b>W A S D</b>walk</span><span><b>Shift</b>run</span><span><b>Space</b>jump</span><span><b>C</b>dodge</span><span><b>E</b>backpack, or touch</span><span><b>F</b>doors, pick up</span><span><b>Click</b>use</span><span><b>Right-click</b>aim</span><span><b>R</b>reload</span><span><b>X</b>clear burns</span><span><b>G</b>drink coffee</span><span><b>1–9, 0</b>items</span><span><b>Double-click</b>hide cursor</span><span><b>M</b>map</span></div></div></details>
-    <div class="row"><label>Places</label><div id="places"></div></div>
-    <div class="fine">Unofficial recreation. Map data &copy; OpenStreetMap contributors; elevation USGS 3DEP. Building details are approximations.</div>
+    <div class="row"><label for="sens">Sensitivity</label><div class="rng"><input type="range" id="sens" min="0.3" max="2.5" step="0.05"><output id="sensO"></output></div></div>
+    <div class="row"><label for="fov">Field of view</label><div class="rng"><input type="range" id="fov" min="55" max="95" step="1"><output id="fovO"></output></div></div>
+    <details><summary>Controls</summary><div id="keys"><div class="only-touch" style="display:contents"><b>Left thumb</b><span>Walk, push far to run</span><b>Right thumb</b><span>Look, tap to use</span></div><div class="only-keys" style="display:contents"><b>WASD</b><span>Walk</span><b>Shift</b><span>Run</span><b>Space</b><span>Jump</span><b>C</b><span>Dodge</span><b>F</b><span>Open, pick up, touch</span><b>E</b><span>Backpack</span><b>Click</b><span>Use</span><b>Right-click</b><span>Aim</span><b>R</b><span>Reload</span><b>1&ndash;0</b><span>Items</span><b>M</b><span>Map</span></div></div></details>
+    <div class="fine">Unofficial recreation. Map &copy; OpenStreetMap contributors (ODbL); elevation USGS. Scans: Poly Haven, ambientCG (CC0). People: Microsoft Rocketbox (MIT).</div>
   </div>
   <div class="mapwrap"><canvas id="map" aria-label="Map of Grounds. Click to walk to a spot."></canvas><div class="maphint">Click the map to go there</div></div>
 </div>
 
+<div id="say" aria-live="polite"></div>
 <div id="touch" class="hidden"></div>
 
 <div id="inv" class="hidden"><div class="box"><h2 class="serif">Your backpack</h2><div class="sub">Pick something to hold it, then click to use it. Pick it again to put it away.</div><div id="items"></div><h3 id="albumH">Photo album</h3><div id="album"></div><button class="btn primary" id="invClose" style="margin:20px 0 0">Back to Grounds</button></div></div>
