@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UVA Grounds walkthrough</title>
+<meta name="claude:search" content="A first-person 3D walk through the historic Grounds of the University of Virginia: the Rotunda and its Dome Room, the Lawn with its ten pavilions and colonnades, the Lawn rooms, serpentine-walled gardens and the Ranges, built from real map and elevation data. Walk with keyboard and mouse or touch, open doors, step inside, jump and bunny-hop, carry binoculars, a camera and a frisbee, see the real Blue Ridge skyline, change the time of day and season. Realistic real-time rendering with soft shadows, sky, bloom and reflections, like an architectural walkthrough or open-world exploration game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f1ea;--dim:#c9c3b8;--panel:rgba(16,17,19,.78);--line:rgba(255,255,255,.14);--brick:#c4573d;--brick2:#e07a5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#0e0f11;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+button,select,input{font:inherit;color:inherit}
+.serif{font-family:"Libre Caslon Display","Libre Caslon Text",Georgia,serif;font-weight:400}
+.hidden{display:none!important}
+#intro{position:fixed;inset:0;display:grid;align-items:end;background:linear-gradient(180deg,rgba(8,9,10,.05) 30%,rgba(8,9,10,.78) 82%);transition:opacity .9s}
+#intro.fade{opacity:0;pointer-events:none}
+#intro .wrap{padding:0 max(5vw,18px) clamp(28px,7vh,72px);max-width:1240px;width:100%}
+#intro h1{font-size:clamp(40px,7vw,76px);line-height:1.02;margin:0 0 10px;letter-spacing:-.01em}
+#intro p.lead{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:clamp(17px,2vw,21px);color:var(--dim);max-width:34em;margin:0 0 26px}
+#go{background:var(--brick);border:0;border-radius:999px;padding:15px 30px;font-weight:600;font-size:17px;cursor:pointer;min-height:48px;box-shadow:0 8px 30px rgba(196,87,61,.35)}
+#go:hover{background:var(--brick2)}#go:disabled{background:#3a3633;color:#a8a29a;cursor:progress;box-shadow:none}
+#go:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#keys{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 0;color:var(--dim);font-size:14px}
+details summary{cursor:pointer;font-size:14px;color:var(--dim);min-height:32px}details #keys{margin-top:8px;gap:8px 16px}#keys b{display:inline-block;min-width:26px;padding:1px 7px;margin-right:6px;border:1px solid var(--line);border-radius:6px;text-align:center;color:var(--ink);font-weight:500}
+#bar{height:3px;background:rgba(255,255,255,.12);border-radius:3px;margin:18px 0 6px;max-width:420px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+#status{font-size:14px;color:var(--dim);min-height:21px}
+#credit{font-size:13px;color:#9c968c;margin-top:16px;max-width:52em}
+#place,#clock,#compass{transition:opacity 1.2s}.quiet #place,.quiet #clock,.quiet #compass{opacity:0}.quiet #cross{opacity:0}#cross{transition:opacity .4s}#bag{opacity:.8}.quiet #bag{opacity:.35}#bag{transition:opacity .6s}
+body.nocursor,body.nocursor *{cursor:none!important}
+#bolt{position:fixed;inset:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(190,205,255,.75),rgba(150,165,220,.2));mix-blend-mode:screen}#bolt.on{animation:bolt .5s ease-out}@keyframes bolt{0%{opacity:.42}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#bolt.on{animation:none}}
+#cine{position:fixed;inset:0;pointer-events:none}#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s}#cine:before{top:0}#cine:after{bottom:0}.cine #cine:before,.cine #cine:after{height:11vh}.cine #hud{visibility:hidden}.cine #bag{visibility:hidden}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
+#prompt{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:15px;white-space:nowrap}
+#prompt b{display:inline-block;padding:0 7px;margin-right:8px;border-radius:5px;background:var(--ink);color:#111;font-weight:600}
+#place{position:absolute;left:calc(max(1.6vw,16px) + 80px);bottom:max(2.9vh,20px);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+#place{max-width:calc(50vw - 70px)}
+#place .n{font-size:clamp(22px,2.6vw,32px);line-height:1.1}
+#place .s{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--dim);font-size:16px;margin-top:2px}
+#compass{position:absolute;left:50%;top:14px;width:min(360px,60vw);height:30px;transform:translateX(-50%);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#compass .t{position:absolute;top:0;height:100%;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#compass:after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:7px;margin-left:-1px;background:var(--brick2)}
+#clock{position:absolute;right:max(3vw,16px);bottom:max(3.2vh,18px);font-size:14px;color:var(--dim);text-shadow:0 1px 8px rgba(0,0,0,.7);text-align:right}
+#toast{position:absolute;left:50%;bottom:16vh;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;max-width:min(560px,88vw);font-size:15px;text-align:center;transition:opacity .4s;opacity:0}
+#toast.on{opacity:1}
+#toast .h{font-family:"Libre Caslon Text",Georgia,serif;font-size:18px;margin-bottom:2px}
+#menu{position:fixed;inset:0;background:rgba(8,9,10,.55);display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0}
+#menu .side{background:var(--panel);border-right:1px solid var(--line);padding:26px 24px;overflow:auto;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#menu h2{font-size:34px;line-height:1.05;margin:0 0 4px}
+#menu .sub{color:var(--dim);font-size:14px;margin-bottom:18px}
+.btn{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-align:left;margin:0 0 8px}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.primary{background:var(--brick);border-color:var(--brick);justify-content:center;font-weight:600}
+.btn.primary:hover{background:var(--brick2)}
+.row{margin:16px 0}
+.row label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:6px}
+.row label output{color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--brick2);height:28px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:40px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;padding:6px 8px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+#places{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#places button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;padding:8px 10px;font-size:14px;text-align:left}
+#places button:hover{background:rgba(255,255,255,.1)}
+#menu .mapwrap{position:relative;padding:18px;display:grid;place-items:center}
+#map{width:100%;height:100%;max-height:calc(100vh - 36px);border-radius:14px;border:1px solid var(--line);background:#1a1c1a;cursor:crosshair}
+.maphint{position:absolute;left:30px;bottom:28px;font-size:13px;color:var(--dim);background:var(--panel);padding:4px 10px;border-radius:8px}
+#menu .fine{font-size:13px;color:#9c968c;margin-top:18px}
+#touch{position:fixed;inset:0;pointer-events:none;-webkit-touch-callout:none;--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+#touch .ring{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);background:radial-gradient(circle,rgba(0,0,0,.05),rgba(0,0,0,.22));opacity:0;transition:opacity .18s,border-color .15s}#touch .ring.on{opacity:1}#touch .ring.run{border-color:rgba(255,255,255,.75)}
+#touch .ring i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.34)}
+#touch .tb{position:absolute;width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);background:rgba(8,9,10,.24);display:grid;place-items:center;padding:0;opacity:0;transform:scale(.8);transition:opacity .2s,transform .12s,background .12s;touch-action:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+#touch .tb:before{content:"";position:absolute;inset:-9px;border-radius:50%}#touch .tb svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#touch .tb.show{opacity:.72;transform:none;pointer-events:auto}#touch .tb.on{background:rgba(255,255,255,.28);transform:scale(.93);opacity:1}#touch .tb.held{border-color:#fff;background:rgba(255,255,255,.2)}
+#touch .menu{right:calc(10px + var(--sr));top:calc(8px + env(safe-area-inset-top,0px));width:38px;height:38px;border-color:transparent}#touch .menu svg{width:20px;height:20px}#touch .menu.show{opacity:.45}
+#touch .fire{width:76px;height:76px;right:calc(84px + var(--sr));bottom:calc(58px + var(--sb))}#touch .fire svg{width:32px;height:32px}#touch .use{width:68px;height:68px;right:calc(88px + var(--sr));bottom:calc(62px + var(--sb))}
+#touch .aim{right:calc(18px + var(--sr));bottom:calc(112px + var(--sb))}#touch .jump{right:calc(18px + var(--sr));bottom:calc(34px + var(--sb))}#touch .reload{right:calc(170px + var(--sr));bottom:calc(30px + var(--sb));width:48px;height:48px}#touch .dodge{right:calc(172px + var(--sr));bottom:calc(98px + var(--sb))}#touch .act{right:calc(96px + var(--sr));bottom:calc(152px + var(--sb));width:60px;height:60px;background:rgba(255,255,255,.14)}
+.thumbs #bag{left:calc(10px + env(safe-area-inset-left,0px));bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:34px;height:34px}.thumbs #bag:after{content:"";position:absolute;inset:-9px}.cine #touch{visibility:hidden}
+.only-touch{display:none}@media(pointer:coarse){.only-touch{display:flex}.only-keys{display:none!important}}
+#fps{position:fixed;right:8px;top:8px;font:12px/1.2 ui-monospace,monospace;color:#bbb;pointer-events:none}
+#bag{position:absolute;left:12px;bottom:12px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(10,11,12,.34);padding:0;cursor:pointer;display:grid;place-items:center;pointer-events:auto}#bag:hover{background:rgba(40,42,46,.8)}#bag svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}#bag .held{display:none}#bag:focus-visible{outline:2px solid #fff}
+/* nothing else is drawn over the picture; messages are still spoken to screen readers */
+#compass,#prompt,#toast,#place,#clock,#peaks{display:none!important}#hint{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hint{position:absolute;left:50%;bottom:max(4vh,26px);transform:translateX(-50%);font-size:15px;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.9);opacity:0;transition:opacity .25s}#hint.on{opacity:1}
+#glass{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .18s;background:radial-gradient(circle at 50% 50%,transparent min(43vh,46vw),#050505 min(45vh,48vw))}#glass.on{opacity:1}
+#peaks span{position:absolute;transform:translate(-50%,-100%);text-align:center;font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap;text-shadow:0 1px 6px #000,0 0 2px #000;padding-bottom:22px}
+#peaks span:after{content:"";position:absolute;left:50%;bottom:2px;width:1px;height:17px;background:#fff}#peaks small{display:block;font-weight:400;font-size:13px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:fl .35s}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#inv{position:fixed;inset:0;background:rgba(8,9,10,.6);display:grid;place-items:center;padding:16px}
+#inv .box{background:rgba(16,17,19,.94);border:1px solid var(--line);border-radius:16px;width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px}
+#inv h2{font-size:32px;line-height:1.1;margin:0 0 4px}#inv .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.item img{display:block;width:84px;height:84px;border-radius:9px;object-fit:cover}.item{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:start;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer}
+.item:hover{background:rgba(255,255,255,.1)}.item[aria-pressed=true]{border-color:var(--ink)}.item svg{width:40px;height:40px;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.item b{font-weight:600}.item em{font-style:normal;font-weight:500;color:var(--dim);margin-left:8px}.item span{display:block;color:var(--dim);font-size:14px;line-height:1.4;margin-top:2px}
+#album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}#album button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer}#album img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#inv h3{font-size:16px;font-weight:600;margin:22px 0 0}#photo{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out;padding:20px}#photo figure{margin:0;text-align:center}#photo img{max-width:100%;max-height:calc(100vh - 90px);border-radius:6px}#photo figcaption{margin-top:8px;color:var(--dim);font-size:14px}
+@media(max-width:760px){#place{left:16px;top:52px;bottom:auto;max-width:64vw}#clock{bottom:auto;top:56px}#bag>i{display:none}#inv .box{padding:18px 14px}}
+@media(max-width:760px){#menu{grid-template-columns:1fr}#menu .mapwrap{display:none}}
+@media(prefers-reduced-motion:reduce){#intro,#toast,#bar i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D view of the University of Virginia Grounds"></canvas>
+
+<div id="glass"></div>
+<div id="hud" class="hidden">
+  <div id="compass"><div class="t" id="compassT"></div></div>
+  <div id="cross"></div>
+  <div id="prompt" class="hidden"><b>F</b><span id="promptT"></span></div>
+  <div id="toast"><div class="h" id="toastH"></div><div id="toastB"></div></div>
+  <div id="place"><div class="n serif" id="placeN"></div><div class="s" id="placeS"></div></div>
+  <div id="clock"></div>
+  <div id="peaks"></div>
+  <div id="hint" role="status"></div>
+  <button id="bag" aria-label="Open backpack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10a6 6 0 0 1 12 0v10zM9.5 5V4a2.5 2.5 0 0 1 5 0v1M8.5 14h7v6h-7zM8.5 16.5h7M9 10h6M6 14H4.5v5H6M18 14h1.5v5H18"/></svg><span class="held hidden"></span></button>
+</div>
+
+<div id="bolt"></div>
+<div id="cine"></div>
+
+<div id="intro">
+  <div class="wrap">
+    <h1 class="serif">The Lawn</h1>
+    <p class="lead">Walk Thomas Jefferson&rsquo;s Academical Village at the University of Virginia &mdash; the Rotunda, ten pavilions, the colonnades and gardens &mdash; rebuilt in real time from map and elevation data.</p>
+    <button id="go" disabled>Loading&hellip;</button>
+    <div id="bar"><i></i></div>
+    <div id="status">Starting</div>
+    <div id="credit">An unofficial fan recreation, not affiliated with the University of Virginia. Map data &copy; OpenStreetMap contributors (ODbL); elevation and mountain skyline from USGS data via OpenTopoData and Mapzen terrain tiles. Surface scans: Poly Haven and ambientCG (CC0). People: Microsoft Rocketbox (MIT).</div>
+  </div>
+</div>
+
+<div id="menu" class="hidden">
+  <div class="side">
+    <h2 class="serif">Paused</h2>
+    <div class="sub" id="menuWhere"></div>
+    <button class="btn primary" id="resume">Resume walking</button>
+    <div class="row"><label for="tod">Time of day <output id="todO"></output></label><input type="range" id="tod" min="5" max="21.5" step="0.05"></div>
+    <div class="row"><label>Season</label><div class="seg" id="season"><button data-v="summer">Summer</button><button data-v="autumn">Autumn</button><button data-v="winter">Winter</button></div></div>
+    <div class="row"><label>Graphics</label><div class="seg" id="quality"><button data-v="low">Fast</button><button data-v="medium">Balanced</button><button data-v="high">Beautiful</button></div></div>
+    <div class="row"><label for="sens">Mouse sensitivity <output id="sensO"></output></label><input type="range" id="sens" min="0.3" max="2.5" step="0.05"></div>
+    <div class="row"><label for="fov">Field of view <output id="fovO"></output></label><input type="range" id="fov" min="55" max="95" step="1"></div>
+    <div class="row"><label>Camera</label><div class="seg" id="look"><button data-v="body">Body camera</button><button data-v="clean">Clean lens</button></div></div>
+    <div class="row"><label>Mountains</label><div class="seg" id="peakscale"><button data-v="tall">Always in view</button><button data-v="true">True to scale</button></div></div>
+    <div class="row"><label>People</label><div class="seg" id="npcs"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <div class="row"><label>Monster (graphic)</label><div class="seg" id="monster"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <div class="row"><label>Crosshair</label><div class="seg" id="crosshair"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <div class="row"><label>Sound</label><div class="seg" id="sound"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <details class="row"><summary>Controls</summary><div id="keys"><div class="only-touch" style="flex-wrap:wrap;gap:8px 16px"><span><b>Left thumb</b>walk; push right up to run</span><span><b>Right thumb</b>look; tap to open or use</span><span>Buttons appear when they would do something. The backpack is top left.</span></div><div class="only-keys" style="display:contents"><span><b>W A S D</b>walk</span><span><b>Shift</b>run</span><span><b>Space</b>jump</span><span><b>C</b>dodge</span><span><b>E</b>backpack, or touch</span><span><b>F</b>doors, pick up</span><span><b>Click</b>use</span><span><b>Right-click</b>aim</span><span><b>R</b>reload</span><span><b>X</b>clear burns</span><span><b>G</b>drink coffee</span><span><b>1–9, 0</b>items</span><span><b>Double-click</b>hide cursor</span><span><b>M</b>map</span></div></div></details>
+    <div class="row"><label>Places</label><div id="places"></div></div>
+    <div class="fine">Unofficial recreation. Map data &copy; OpenStreetMap contributors; elevation USGS 3DEP. Building details are approximations.</div>
+  </div>
+  <div class="mapwrap"><canvas id="map" aria-label="Map of Grounds. Click to walk to a spot."></canvas><div class="maphint">Click the map to go there</div></div>
+</div>
+
+<div id="touch" class="hidden"></div>
+
+<div id="inv" class="hidden"><div class="box"><h2 class="serif">Your backpack</h2><div class="sub">Pick something to hold it, then click to use it. Pick it again to put it away.</div><div id="items"></div><h3 id="albumH">Photo album</h3><div id="album"></div><button class="btn primary" id="invClose" style="margin:20px 0 0">Back to Grounds</button></div></div>
+<div id="photo" class="hidden"><figure><img alt=""><figcaption></figcaption></figure></div>
+<div id="flash"></div>
+<div id="fps" class="hidden"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
